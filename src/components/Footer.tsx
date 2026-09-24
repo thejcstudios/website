@@ -75,7 +75,7 @@ const Footer: React.FC = () => {
               <div className="contact-item">
                 <i className="fas fa-envelope"></i>
                 <span>
-                  <a href="mailto:info@thejcstudios.com">info@thejcstudios.com</a><br />
+                  <a href="mailto:corderojervine@gmail.com">corderojervine@gmail.com</a><br />
                   Email
                 </span>
               </div>
