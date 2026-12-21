@@ -6,9 +6,10 @@ import { createFrameStore } from './frameStore';
 
 const BASE = import.meta.env.BASE_URL;
 const FRAME_COUNT = 166;
+const MAX_FPS = 60; // fastest the drone frames can play. Lower = slower
 // Top playback speeds, as a share of the whole section per second. Lower = slower.
-const MAX_SPEED = 0.2; // drone movement
-const MAX_FILM_SPEED = 0.1; // while the frames play
+const MAX_SPEED = 0.35; // drone movement
+const MAX_FILM_SPEED = 0.25; // while the frames play
 const frameUrl = (i: number) => `${BASE}frames/${String(i + 1).padStart(4, '0')}.webp`;
 
 // Edit your text here. from/to = when it shows (0 to 1 of the section)
@@ -72,6 +73,14 @@ function split(mesh: THREE.Mesh, drone: THREE.Group, props: THREE.Group[]) {
   });
 }
 
+// Moves the playhead towards the target one frame at a time, so none are skipped
+function stepFrame(head: number, target: number, maxMove: number, has: (i: number) => boolean) {
+  const limit = Math.min(1, maxMove);
+  const next = head + Math.max(-limit, Math.min(limit, target - head));
+  const needed = next > head ? Math.ceil(next) : Math.floor(next);
+  return has(needed) ? next : head; // wait for the picture to be ready
+}
+
 function RollingFilm() {
   const sectionRef = useRef<HTMLElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
@@ -104,9 +113,9 @@ function RollingFilm() {
       scene.add(light);
     }
 
-    const step = window.innerWidth < 768 ? 2 : 1;
+    const step = 1; // every frame, on phones too
     const urls = Array.from({ length: Math.ceil(FRAME_COUNT / step) }, (_, i) => frameUrl(i * step));
-    const frames = createFrameStore(urls, step === 2 ? 8 : 14);
+    const frames = createFrameStore(urls, window.innerWidth < 768 ? 10 : 14);
     let drawn = '';
     let W = 1, H = 1, p = 0, spin = 0, last = 0, started = false, alive = true;
 
@@ -153,9 +162,12 @@ function RollingFilm() {
       return t * t * (3 - 2 * t);
     };
 
+    let head = 0; // the frame being shown
+    let elapsed = 0;
     const drawFilm = () => {
       const open = ease(0.49, 0.54);
       if (!open) {
+        head = 0;
         if (drawn) ctx.clearRect(0, 0, W, H);
         drawn = '';
         if (p > 0.4) frames.draw(ctx, 0, W, H, 0); // decode the first frames early
@@ -170,7 +182,8 @@ function RollingFilm() {
       ctx.beginPath(); // the view opens out from the lens
       ctx.arc(W / 2, H / 2, open * Math.hypot(W, H) / 2, 0, Math.PI * 2);
       ctx.clip();
-      frames.draw(ctx, n / (window.innerWidth < 768 ? 2 : 1), W, H, 1);
+      head = stepFrame(head, n, MAX_FPS * elapsed, frames.has);
+      frames.draw(ctx, head, W, H, 1);
       ctx.fillStyle = '#fff';
       ctx.font = '600 15px Inter, sans-serif';
       ctx.fillText('● REC', 24, 36);
@@ -191,11 +204,12 @@ function RollingFilm() {
       const box = section.getBoundingClientRect();
       place();
       if (box.bottom <= H && document.querySelector('.camera-story')) return; // hidden under the camera section
-      const goal = clamp(-box.top / ((box.height - H) * 0.92));
+      const goal = clamp(-box.top / ((box.height - H) * 0.8));
       const seconds = Math.min(time - last, 50) / 1000;
       const limit = (p > 0.52 ? MAX_FILM_SPEED : MAX_SPEED) * seconds;
       // ease towards the scroll position, but never faster than the limit
       const move = (goal - p) * (1 - Math.exp(-seconds / 0.11));
+      elapsed = seconds;
       p = time - last > 500 ? goal : p + Math.max(-limit, Math.min(limit, move));
       spin += Math.min(time - last, 50) * 0.035 * ease(0.02, 0.2);
       last = time;
@@ -248,7 +262,7 @@ function RollingFilm() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="drone-story" aria-label="How we capture your moment">
+    <section ref={sectionRef} className="drone-story" aria-label="How we capture your moment" style={{ height: '1500vh' }}>
       <div className="drone-stage">
         <canvas ref={glRef} aria-hidden="true" />
         <canvas ref={filmRef} aria-hidden="true" />

@@ -3,6 +3,7 @@ export function createFrameStore(urls: string[], ahead: number) {
   const blobs: (Blob | undefined)[] = [];
   const bitmaps = new Map<number, ImageBitmap>();
   const busy = new Set<number>();
+  const failed = new Set<number>();
   let at = 0;
   let alive = true;
   let version = 0; // goes up whenever a new picture is ready
@@ -16,7 +17,7 @@ export function createFrameStore(urls: string[], ahead: number) {
       busy.delete(i);
       if (alive && Math.abs(i - at) <= ahead * 2) { bitmaps.set(i, bitmap); version++; }
       else bitmap.close();
-    }).catch(() => busy.delete(i));
+    }).catch(() => { busy.delete(i); failed.add(i); });
   };
 
   const want = (n: number) => {
@@ -43,13 +44,15 @@ export function createFrameStore(urls: string[], ahead: number) {
       try {
         const res = await fetch(urls[i]);
         if (res.ok) blobs[i] = await res.blob();
-      } catch { /* a missing frame is skipped */ }
+        else failed.add(i);
+      } catch { failed.add(i); /* a missing frame is skipped */ }
       if (Math.abs(i - at) <= ahead) decode(i);
     }
   };
 
   return {
     want,
+    has: (i: number) => bitmaps.has(i) || failed.has(i),
     get version() { return version; },
     start() { for (let c = 0; c < 6; c++) download(); },
     // draws frame n (can be fractional: neighbouring frames are blended)

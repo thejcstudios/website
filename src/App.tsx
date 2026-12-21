@@ -18,15 +18,17 @@ import Invitation from './pages/Invitation';
 import TeamSection from './components/AboutUsInfo';
 import CameraStory from './components/CameraStory';
 import RollingFilm from './components/RollingFilm';
+import Preloader from './components/Preloader';
 
 
 // Landing page layout as a separate component
 const LandingPage = () => {
   return (
     <>
+    <Preloader />
     <div><Navbar1 /></div>
       <div><HeroSection /></div>
-      <div><RollingFilm /></div>
+      <RollingFilm />
       <CameraStory />
       <div><PhotoGallery /></div>
       <div><AboutUs /></div>

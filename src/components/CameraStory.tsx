@@ -7,6 +7,7 @@ import { createFrameStore } from './frameStore';
 
 const BASE = import.meta.env.BASE_URL;
 const FRAME_COUNT = 279;
+const MAX_FPS = 30; // fastest the wedding frames can play. Lower = slower
 // How many screen heights of scrolling the wedding frames take. Higher = slower.
 const FRAME_SCREENS = 12;
 const INTRO_SCREENS = 7; // camera spin and zoom, before the frames
@@ -27,6 +28,14 @@ const PANELS = [
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+// Moves the playhead towards the target one frame at a time, so none are skipped
+function stepFrame(head: number, target: number, maxMove: number, has: (i: number) => boolean) {
+  const limit = Math.min(1, maxMove);
+  const next = head + Math.max(-limit, Math.min(limit, target - head));
+  const needed = next > head ? Math.ceil(next) : Math.floor(next);
+  return has(needed) ? next : head; // wait for the picture to be ready
+}
 
 function CameraStory() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -61,9 +70,9 @@ function CameraStory() {
       scene.add(light);
     }
 
-    const step = window.innerWidth < 768 ? 2 : 1; // phones download half the frames
+    const step = 1; // every frame, on phones too
     const urls = Array.from({ length: Math.ceil(FRAME_COUNT / step) }, (_, i) => frameUrl(i * step));
-    const frames = createFrameStore(urls, step === 2 ? 8 : 14);
+    const frames = createFrameStore(urls, window.innerWidth < 768 ? 10 : 14);
     const centre = new THREE.Vector3();
     const screenAt = new THREE.Vector3();
     let W = 1, H = 1, p = 0, started = false, alive = true;
@@ -127,10 +136,13 @@ function CameraStory() {
     };
     let drawn = '';
     let last = 0;
-    const drawFilm = () => {
+    let head = 0; // the frame being shown
+    const drawFilm = (seconds: number, paused: boolean) => {
       const show = ease(0.54, 0.6);
       // whole frames only: blending looks like ghosting where the footage cuts
-      const n = Math.round(mix(0, FRAME_COUNT - 1, clamp((p - 0.6) / 0.37)) / step);
+      const target = Math.round(mix(0, FRAME_COUNT - 1, clamp((p - 0.6) / 0.37)) / step);
+      head = paused || !show ? target : stepFrame(head, target, MAX_FPS * seconds, frames.has);
+      const n = Math.round(head);
       if (p > 0.4) frames.want(n);
       // repaint only when the picture actually changes
       const key = show ? `${n}|${show.toFixed(2)}|${W}x${H}|${frames.version}` : '';
@@ -187,7 +199,7 @@ function CameraStory() {
       const side = 1 - travel;
       view.setViewOffset(W, H, tall ? 0 : -side * W * 0.22, tall ? mix(H * 0.14, 0, zoom) : 0, W, H);
       if (ease(0.54, 0.6) < 1) renderer.render(scene, view);
-      drawFilm();
+      drawFilm(seconds, paused);
 
       PANELS.forEach((panel, n) => {
         const el = panelRefs.current[n];
