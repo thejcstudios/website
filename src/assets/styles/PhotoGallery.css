@@ -1,0 +1,363 @@
+/* All classes are prefixed "of-" so they can't collide with other sections' styles.
+   This replaces the old .boxcontainer / .offer1 / .offer2 / .scroll-reveal7 / .photocontainer / .card rules. */
+   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap');
+
+   .of-section {
+     --gold: #ffd700;
+     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+   
+     position: relative;
+     padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 4rem);
+     background:
+       radial-gradient(800px 420px at 100% 0%, rgba(255, 190, 40, 0.08), transparent 60%),
+       #101012;
+     color: #f1f1f1;
+     font-family: 'Inter', sans-serif;
+     overflow: hidden;
+   }
+   
+   .of-section *,
+   .of-section *::before,
+   .of-section *::after {
+     box-sizing: border-box;
+   }
+   
+   .of-container {
+     max-width: 1300px;
+     margin: 0 auto;
+   }
+   
+   /* ---------- Header ---------- */
+   .of-header {
+     display: flex;
+     align-items: flex-end;
+     justify-content: space-between;
+     gap: 1rem;
+     margin-bottom: clamp(1.75rem, 4vw, 3rem);
+   }
+   
+   .of-eyebrow {
+     display: flex;
+     align-items: center;
+     gap: 0.9rem;
+     margin: 0 0 0.9rem;
+     color: var(--gold);
+     font-size: 0.78rem;
+     font-weight: 600;
+     letter-spacing: 0.22em;
+     text-transform: uppercase;
+   }
+   
+   .of-eyebrow::before {
+     content: '';
+     width: 42px;
+     height: 1px;
+     background: var(--gold);
+   }
+   
+   .of-heading {
+     margin: 0;
+     font-family: 'Playfair Display', Georgia, serif;
+     font-weight: 600;
+     font-size: clamp(2rem, 5vw, 4rem);
+     line-height: 1.05;
+     letter-spacing: -0.02em;
+     color: #fff;
+   }
+   
+   .of-counter {
+     color: #8d8d8d;
+     font-size: 0.95rem;
+     letter-spacing: 0.14em;
+     font-variant-numeric: tabular-nums;
+   }
+   
+   .of-counter b {
+     color: var(--gold);
+     font-weight: 600;
+     font-size: 1.4rem;
+   }
+   
+   /* ---------- Panels ---------- */
+   .of-panels {
+     display: flex;
+     gap: 12px;
+     height: clamp(440px, 72vh, 640px);
+     margin: 0;
+     padding: 0;
+     list-style: none;
+   }
+   
+   .of-panel {
+     position: relative;
+     flex: 1 1 0;
+     min-width: 0;
+     border-radius: 18px;
+     overflow: hidden;
+     background: #151517;
+     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+   
+     /* scroll reveal (staggered) + the expand animation */
+     opacity: 0;
+     transform: translateY(28px);
+     transition:
+       flex-grow 0.7s var(--ease),
+       height 0.6s var(--ease),
+       box-shadow 0.4s ease,
+       opacity 0.8s ease calc(var(--i) * 90ms),
+       transform 0.8s var(--ease) calc(var(--i) * 90ms);
+   }
+   
+   .of-section.visible .of-panel {
+     opacity: 1;
+     transform: none;
+   }
+   
+   .of-panel.is-active {
+     flex-grow: 5;
+     box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.55), 0 24px 60px rgba(0, 0, 0, 0.5);
+   }
+   
+   .of-btn {
+     position: relative;
+     display: block;
+     width: 100%;
+     height: 100%;
+     padding: 0;
+     margin: 0;
+     border: 0;
+     background: transparent;
+     color: inherit;
+     font: inherit;
+     text-align: left;
+     cursor: pointer;
+   }
+   
+   .of-btn:focus-visible {
+     outline: 3px solid #fff;
+     outline-offset: -3px;
+     border-radius: inherit;
+   }
+   
+   /* The image keeps a fixed width and stays centered, so it doesn't squash while the panel resizes */
+   .of-btn img {
+     position: absolute;
+     top: 0;
+     left: 50%;
+     width: max(100%, 780px);
+     max-width: none;
+     height: 100%;
+     object-fit: cover;
+     transform: translateX(-50%) scale(1.06);
+     filter: brightness(0.5) saturate(0.85);
+     transition: filter 0.6s ease, transform 1.2s var(--ease);
+   }
+   
+   .of-panel.is-active .of-btn img {
+     transform: translateX(-50%) scale(1);
+     filter: brightness(0.95) saturate(1.05);
+   }
+   
+   .of-shade {
+     position: absolute;
+     inset: 0;
+     background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0.4) 100%);
+     pointer-events: none;
+   }
+   
+   /* ---------- Collapsed state: number, vertical title, plus ---------- */
+   .of-num {
+     position: absolute;
+     top: 1.25rem;
+     left: 50%;
+     transform: translateX(-50%);
+     color: var(--gold);
+     font-size: 0.8rem;
+     font-weight: 600;
+     letter-spacing: 0.12em;
+     font-variant-numeric: tabular-nums;
+     transition: left 0.6s var(--ease), transform 0.6s var(--ease);
+   }
+   
+   .of-vtitle {
+     position: absolute;
+     left: 50%;
+     bottom: 4.25rem;
+     transform: translateX(-50%) rotate(180deg);
+     writing-mode: vertical-rl;
+     white-space: nowrap;
+     color: #fff;
+     font-size: 1rem;
+     font-weight: 600;
+     letter-spacing: 0.14em;
+     text-transform: uppercase;
+     transition: opacity 0.3s ease;
+   }
+   
+   .of-plus {
+     position: absolute;
+     left: 50%;
+     bottom: 1.1rem;
+     transform: translateX(-50%);
+     display: grid;
+     place-items: center;
+     width: 34px;
+     height: 34px;
+     border: 1px solid rgba(255, 255, 255, 0.45);
+     border-radius: 50%;
+     color: #fff;
+     font-size: 1.2rem;
+     line-height: 1;
+     transition: opacity 0.3s ease;
+   }
+   
+   /* ---------- Expanded state: big title + tagline ---------- */
+   .of-info {
+     position: absolute;
+     left: clamp(1.25rem, 3vw, 2.25rem);
+     right: clamp(1.25rem, 3vw, 2.25rem);
+     bottom: clamp(1.25rem, 3vw, 2.25rem);
+     display: flex;
+     flex-direction: column;
+     gap: 0.6rem;
+     opacity: 0;
+     transform: translateY(16px);
+     transition: opacity 0.3s ease, transform 0.3s ease;
+     pointer-events: none;
+   }
+   
+   .of-title {
+     font-family: 'Playfair Display', Georgia, serif;
+     font-weight: 600;
+     font-size: clamp(2rem, 4vw, 3.4rem);
+     line-height: 1.05;
+     letter-spacing: -0.02em;
+     color: #fff;
+   }
+   
+   .of-tag {
+     max-width: 34ch;
+     font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+     line-height: 1.55;
+     color: #dcdcdc;
+   }
+   
+   .of-panel.is-active .of-info {
+     opacity: 1;
+     transform: none;
+     transition: opacity 0.6s ease 0.25s, transform 0.6s var(--ease) 0.25s; /* appears after the panel opens */
+   }
+   
+   .of-panel.is-active .of-vtitle,
+   .of-panel.is-active .of-plus {
+     opacity: 0;
+   }
+   
+   .of-panel.is-active .of-num {
+     left: clamp(1.25rem, 3vw, 2.25rem);
+     transform: none;
+   }
+   
+   /* ---------- CTA ---------- */
+   .of-cta {
+     display: inline-flex;
+     align-items: center;
+     gap: 0.9rem;
+     margin-top: clamp(1.75rem, 4vw, 3rem);
+     padding: 0.45rem 0.45rem 0.45rem 1.5rem;
+     border-radius: 999px;
+     background: var(--gold);
+     color: #0a0a0a;
+     font-size: 1rem;
+     font-weight: 700;
+     text-decoration: none;
+   }
+   
+   .of-cta-icon {
+     display: grid;
+     place-items: center;
+     width: 38px;
+     height: 38px;
+     border-radius: 50%;
+     background: #0a0a0a;
+     color: var(--gold);
+   }
+   
+   .of-cta:focus-visible {
+     outline: 3px solid #fff;
+     outline-offset: 3px;
+   }
+   
+   /* ---------- Mobile: panels stack vertically ---------- */
+   @media (max-width: 720px) {
+     .of-header { align-items: flex-end; }
+   
+     .of-panels {
+       flex-direction: column;
+       height: auto;
+       gap: 10px;
+     }
+   
+     .of-panel {
+       flex: none;
+       height: 76px;
+     }
+   
+     .of-panel.is-active {
+       flex-grow: 0;
+       height: min(82vw, 420px);
+     }
+   
+     .of-btn img {
+       width: 100%;
+       left: 0;
+       transform: scale(1.06);
+     }
+   
+     .of-panel.is-active .of-btn img {
+       transform: scale(1);
+     }
+   
+     .of-num {
+       top: 50%;
+       left: 1.25rem;
+       transform: translateY(-50%);
+     }
+   
+     .of-panel.is-active .of-num {
+       top: 1.25rem;
+       left: 1.25rem;
+       transform: none;
+     }
+   
+     .of-vtitle {
+       writing-mode: horizontal-tb;
+       left: 3.6rem;
+       bottom: auto;
+       top: 50%;
+       transform: translateY(-50%);
+     }
+   
+     .of-plus {
+       left: auto;
+       right: 1.1rem;
+       bottom: auto;
+       top: 50%;
+       transform: translateY(-50%);
+     }
+   }
+   
+   @media (prefers-reduced-motion: reduce) {
+     .of-panel,
+     .of-btn img,
+     .of-info,
+     .of-num {
+       transition: none;
+     }
+   
+     .of-panel {
+       opacity: 1;
+       transform: none;
+     }
+   }
+   
