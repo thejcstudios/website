@@ -278,14 +278,32 @@
 }
 
 /* ---------- Lightbox ---------- */
+/* The lightbox is rendered in a portal on <body>, so it needs its own variables/base styles */
+.lightbox,
+.lightbox *,
+.lightbox *::before,
+.lightbox *::after {
+  box-sizing: border-box;
+}
+
 .lightbox {
+  --gold: #ffd700;
+  --gold-deep: #e6b800;
+
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;  /* fallback */
+  height: 100dvh; /* real visible height on mobile browsers */
   z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
   background: rgba(0, 0, 0, 0.88);
+  font-family: 'Inter', sans-serif;
+  color: #f0f0f0;
   animation: lightbox-in 0.2s ease-out;
 }
 
@@ -296,26 +314,41 @@
 
 .lightbox-inner {
   position: relative;
-  width: min(1100px, 100%);
+  min-width: 0; /* flex items won't shrink below their content otherwise */
+  /* width is limited by BOTH the screen width and the available height (16:9) */
+  width: min(1100px, 100%, calc((100vh - 9rem) * 16 / 9));
+  width: min(1100px, 100%, calc((100dvh - 9rem) * 16 / 9));
 }
 
 .lightbox-player {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 78vh;
   background: #000;
   border-radius: 0.75rem;
-  overflow: hidden;
+  /* no overflow:hidden here: clipping an iframe can cause dark/black rendering on some mobile browsers */
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(230, 184, 0, 0.5);
 }
 
 .lightbox-player iframe {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   border: 0;
+  border-radius: 0.75rem;
+}
+
+.lightbox-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* whole video always visible, any aspect ratio */
+  background: #000;
+  border-radius: 0.75rem;
 }
 
 .lightbox-title {
@@ -381,8 +414,41 @@
     padding-left: 0.25rem;
   }
 
+  .lightbox-inner {
+    /* title + padding reserve; close button is pinned to the screen corner instead */
+    width: min(100%, calc((100vh - 8rem) * 16 / 9));
+    width: min(100%, calc((100dvh - 8rem) * 16 / 9));
+  }
+
   .lightbox-close {
-    top: -3.2rem;
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 3;
+  }
+}
+
+/* short landscape phones: use the whole height for the player */
+@media (max-height: 480px) {
+  .lightbox {
+    padding: 0.5rem;
+  }
+
+  .lightbox-inner {
+    width: min(100%, calc((100vh - 1rem) * 16 / 9));
+    width: min(100%, calc((100dvh - 1rem) * 16 / 9));
+  }
+
+  .lightbox-title {
+    display: none;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 3;
+    background: rgba(0, 0, 0, 0.7);
   }
 }
 

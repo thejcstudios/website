@@ -1,4 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import '../assets/styles/VideoGalleryCollection.css';
 
 type Category = 'Wedding' | 'Prenup' | 'Events' | 'Corporate' | 'Ads' | 'Other';
@@ -116,8 +117,28 @@ const VideoCard = memo(function VideoCard({
 });
 
 /* ---------- lightbox: the ONLY Drive player on the page ---------- */
+/* Rendered in a portal on <body> so no parent (transform, overflow, etc.) can clip or mis-size it */
+
+// Drive's player UI has a minimum usable size. Below this width we render the iframe at this
+// size and scale it down, so the WHOLE player (controls included) shrinks with the screen.
+const PLAYER_BASE_W = 640;
+const PLAYER_BASE_H = 360;
 
 function Lightbox({ video, onClose }: { video: GoogleDriveVideo; onClose: () => void }) {
+  const playerRef = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState(1);
+  const [useFallback, setUseFallback] = useState(false); // true -> Drive iframe instead of native video
+
+  useLayoutEffect(() => {
+    const el = playerRef.current;
+    if (!el) return;
+    const update = () => setScale(Math.min(1, el.clientWidth / PLAYER_BASE_W));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     const prevOverflow = document.body.style.overflow;
@@ -129,23 +150,46 @@ function Lightbox({ video, onClose }: { video: GoogleDriveVideo; onClose: () => 
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={video.title} onClick={onClose}>
       <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close video">
           ×
         </button>
-        <div className="lightbox-player">
-          <iframe
-            src={`https://drive.google.com/file/d/${video.id}/preview`}
-            title={video.title}
-            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-            allowFullScreen
-          />
+        <div className="lightbox-player" ref={playerRef}>
+          {useFallback ? (
+            <iframe
+              src={`https://drive.google.com/file/d/${video.id}/preview?rm=minimal`}
+              title={video.title}
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              style={
+                scale < 1
+                  ? {
+                      width: PLAYER_BASE_W,
+                      height: PLAYER_BASE_H,
+                      transform: `scale(${scale})`,
+                      transformOrigin: '0 0',
+                    }
+                  : undefined
+              }
+            />
+          ) : (
+            <video
+              className="lightbox-video"
+              src={`https://www.googleapis.com/drive/v3/files/${video.id}?alt=media&key=${API_KEY}`}
+              poster={video.thumb}
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+              onError={() => setUseFallback(true)} // unsupported codec / quota / not public -> Drive player
+            />
+          )}
         </div>
         <p className="lightbox-title">{video.title}</p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
