@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import '../assets/styles/RollingFilm.css';
 import { createFrameStore } from './frameStore';
 
 const BASE = import.meta.env.BASE_URL;
 const FRAME_COUNT = 166;
+// Top playback speeds, as a share of the whole section per second. Lower = slower.
+const MAX_SPEED = 0.2; // drone movement
+const MAX_FILM_SPEED = 0.1; // while the frames play
 const frameUrl = (i: number) => `${BASE}frames/${String(i + 1).padStart(4, '0')}.webp`;
 
 // Edit your text here. from/to = when it shows (0 to 1 of the section)
@@ -175,16 +178,25 @@ function RollingFilm() {
       drawn = 'film';
     };
 
+    // pin with position: fixed. Runs on every scroll, even when the animation is paused
+    const place = () => {
+      const rect = section.getBoundingClientRect();
+      const stage = canvas.parentElement!;
+      const after = rect.bottom < H;
+      stage.style.position = rect.top > 0 || after ? 'absolute' : 'fixed';
+      stage.style.top = after ? `${rect.height - H}px` : '0px';
+    };
+
     const frame = (time: number) => {
       const box = section.getBoundingClientRect();
-      if (box.bottom <= 0) return; // fully scrolled past
-      // pin with position: fixed, which stays still while the page scrolls
-      const stage = canvas.parentElement!;
-      const before = box.top > 0;
-      const after = box.bottom < H;
-      stage.style.position = before || after ? 'absolute' : 'fixed';
-      stage.style.top = after ? `${box.height - H}px` : '0px';
-      p += (clamp(-box.top / ((box.height - H) * 0.92)) - p) * 0.14;
+      place();
+      if (box.bottom <= H && document.querySelector('.camera-story')) return; // hidden under the camera section
+      const goal = clamp(-box.top / ((box.height - H) * 0.92));
+      const seconds = Math.min(time - last, 50) / 1000;
+      const limit = (p > 0.52 ? MAX_FILM_SPEED : MAX_SPEED) * seconds;
+      // ease towards the scroll position, but never faster than the limit
+      const move = (goal - p) * (1 - Math.exp(-seconds / 0.11));
+      p = time - last > 500 ? goal : p + Math.max(-limit, Math.min(limit, move));
       spin += Math.min(time - last, 50) * 0.035 * ease(0.02, 0.2);
       last = time;
 
@@ -211,6 +223,9 @@ function RollingFilm() {
       });
     };
 
+    window.addEventListener('scroll', place, { passive: true, capture: true });
+    place();
+
     // load when the section is near, and animate only while it is
     const watcher = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !started) {
@@ -223,6 +238,7 @@ function RollingFilm() {
 
     return () => {
       alive = false;
+      window.removeEventListener('scroll', place, { capture: true });
       watcher.disconnect();
       sizes.disconnect();
       renderer.setAnimationLoop(null);

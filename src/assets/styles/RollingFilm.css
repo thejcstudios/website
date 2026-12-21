@@ -22,3 +22,6 @@
 @media (min-aspect-ratio: 9/10) {
   .camera-story .drone-panel { right: auto; left: 6vw; }
 }
+
+/* safety net: a pinned stage can never show outside its own section */
+.drone-story { clip-path: inset(0); }

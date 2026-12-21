@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import '../assets/styles/RollingFilm.css';
 import { createFrameStore } from './frameStore';
 
 const BASE = import.meta.env.BASE_URL;
-const FRAME_COUNT = 271;
+const FRAME_COUNT = 279;
 // How many screen heights of scrolling the wedding frames take. Higher = slower.
-const FRAME_SCREENS = 6;
-const INTRO_SCREENS = 5; // camera spin and zoom, before the frames
-const frameUrl = (i: number) => `${BASE}frames2/${String(i + 1).padStart(4, '0')}.webp`;
+const FRAME_SCREENS = 12;
+const INTRO_SCREENS = 7; // camera spin and zoom, before the frames
+// Top playback speeds, as a share of the whole section per second. Lower = slower.
+const MAX_SPEED = 0.12; // camera spin and zoom
+const MAX_FILM_SPEED = 0.04; // while the frames play
+const frameUrl = (i: number) => `${BASE}frames3/${String(i + 1).padStart(4, '0')}.webp`;
 
 // The camera's back screen, in model units
 const SCREEN = { x: -0.4, y: -0.067, w: 0.85, h: 0.57 };
@@ -122,26 +125,46 @@ function CameraStory() {
       const t = clamp((p - a) / (b - a));
       return t * t * (3 - 2 * t);
     };
+    let drawn = '';
+    let last = 0;
     const drawFilm = () => {
-      ctx.clearRect(0, 0, W, H);
       const show = ease(0.54, 0.6);
-      const n = mix(0, FRAME_COUNT - 1, clamp((p - 0.6) / 0.37)) / step;
-      if (show || p > 0.4) frames.draw(ctx, n, W, H, show);
+      // whole frames only: blending looks like ghosting where the footage cuts
+      const n = Math.round(mix(0, FRAME_COUNT - 1, clamp((p - 0.6) / 0.37)) / step);
+      if (p > 0.4) frames.want(n);
+      // repaint only when the picture actually changes
+      const key = show ? `${n}|${show.toFixed(2)}|${W}x${H}|${frames.version}` : '';
+      if (key === drawn) return;
+      drawn = key;
+      ctx.clearRect(0, 0, W, H);
+      if (show) frames.draw(ctx, n, W, H, show);
     };
 
-    const frame = () => {
-      const box = section.getBoundingClientRect();
+    // pin with position: fixed. Runs on every scroll, even when the animation is paused
+    const place = () => {
+      const rect = section.getBoundingClientRect();
       const stage = canvas.parentElement!;
-      const before = box.top > 0;
-      const after = box.bottom < H;
+      const after = rect.bottom < H;
+      stage.style.position = rect.top > 0 || after ? 'absolute' : 'fixed';
+      stage.style.top = after ? `${rect.height - H}px` : '0px';
+    };
+
+    const frame = (time: number) => {
+      // the same easing speed on 60 Hz and 120 Hz screens
+      const seconds = Math.min(time - last, 50) / 1000;
+      const smooth = 1 - Math.exp(-seconds / 0.11);
+      const paused = time - last > 500; // just came back on screen: don't replay
+      last = time;
+      const box = section.getBoundingClientRect();
+      place();
       if (box.top > H || box.bottom < 0) return; // not on screen: draw nothing
-      stage.style.position = before || after ? 'absolute' : 'fixed';
-      stage.style.top = after ? `${box.height - H}px` : '0px';
       const scrolled = -box.top / H; // in screen heights
       const goal = scrolled < INTRO_SCREENS
         ? (scrolled / INTRO_SCREENS) * 0.6
         : 0.6 + ((scrolled - INTRO_SCREENS) / FRAME_SCREENS) * 0.37;
-      p += (clamp(goal) - p) * 0.14;
+      const limit = (p > 0.58 ? MAX_FILM_SPEED : MAX_SPEED) * seconds;
+      const move = (clamp(goal) - p) * smooth;
+      p = paused ? clamp(goal) : p + Math.max(-limit, Math.min(limit, move));
 
       const travel = ease(0.16, 0.44); // spin from the side to the middle
       const zoom = ease(0.44, 0.58); // push into the screen
@@ -172,6 +195,9 @@ function CameraStory() {
       });
     };
 
+    window.addEventListener('scroll', place, { passive: true, capture: true });
+    place();
+
     const watcher = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !started) {
         started = true;
@@ -183,6 +209,7 @@ function CameraStory() {
 
     return () => {
       alive = false;
+      window.removeEventListener('scroll', place, { capture: true });
       watcher.disconnect();
       sizes.disconnect();
       renderer.setAnimationLoop(null);

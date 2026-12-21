@@ -5,14 +5,16 @@ export function createFrameStore(urls: string[], ahead: number) {
   const busy = new Set<number>();
   let at = 0;
   let alive = true;
+  let version = 0; // goes up whenever a new picture is ready
 
   const decode = (i: number) => {
     const blob = blobs[i];
-    if (!blob || bitmaps.has(i) || busy.has(i)) return;
+    // only a few at a time, nearest first, so decoding never piles up
+    if (!blob || bitmaps.has(i) || busy.has(i) || busy.size >= 4) return;
     busy.add(i);
     createImageBitmap(blob).then((bitmap) => {
       busy.delete(i);
-      if (alive && Math.abs(i - at) <= ahead * 2) bitmaps.set(i, bitmap);
+      if (alive && Math.abs(i - at) <= ahead * 2) { bitmaps.set(i, bitmap); version++; }
       else bitmap.close();
     }).catch(() => busy.delete(i));
   };
@@ -47,6 +49,8 @@ export function createFrameStore(urls: string[], ahead: number) {
   };
 
   return {
+    want,
+    get version() { return version; },
     start() { for (let c = 0; c < 6; c++) download(); },
     // draws frame n (can be fractional: neighbouring frames are blended)
     draw(ctx: CanvasRenderingContext2D, n: number, W: number, H: number, alpha: number) {
