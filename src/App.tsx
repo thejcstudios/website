@@ -16,7 +16,9 @@ import VideoGalleryCollection from './pages/VideoGalleryCollection';
 import ImageGallery from './pages/ImageGalleryCollection';
 import Invitation from './pages/Invitation';
 import TeamSection from './components/AboutUsInfo';
+import CameraStory from './components/CameraStory';
 import RollingFilm from './components/RollingFilm';
+
 
 // Landing page layout as a separate component
 const LandingPage = () => {
@@ -25,6 +27,7 @@ const LandingPage = () => {
     <div><Navbar1 /></div>
       <div><HeroSection /></div>
       <div><RollingFilm /></div>
+      <CameraStory />
       <div><PhotoGallery /></div>
       <div><AboutUs /></div>
       <div><Services /></div>

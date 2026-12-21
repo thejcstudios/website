@@ -1,135 +1,24 @@
-
-/* Import Google Font - Inter */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 
-.app-container {
-  min-height: 100vh;
-  background-color: #f3f4f6; /* bg-gray-100 */
-  font-family: 'Inter', sans-serif;
-  display: flex;
-  flex-direction: column; /* Arrange sections vertically */
-  justify-content: center; /* Center rolling film vertically */
-  align-items: center; /* Center rolling film horizontally */
-  padding: 2rem; /* Add some padding around the whole app */
-  box-sizing: border-box; /* Include padding in element's total width and height */
+.drone-story { position: relative; height: 1200vh; width: 100vw; margin-inline: calc(50% - 50vw); }
+.drone-stage { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100svh; overflow: hidden; color: #f0f0f0; font-family: 'Inter', sans-serif; line-height: 1.6; background: radial-gradient(1200px 500px at 50% -10%, rgba(230, 184, 0, 0.08), transparent 60%), #0d0d0d; }
+.drone-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drone-panel { position: absolute; box-sizing: border-box; right: 7vw; top: 50%; width: min(28rem, 40vw); translate: 0 -50%; opacity: 0; padding: 2rem; border: 1px solid rgba(230, 184, 0, 0.25); border-radius: 0.8rem; background: rgba(13, 13, 13, 0.82); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+.drone-panel::before { content: ''; display: block; width: 3rem; height: 3px; margin-bottom: 1rem; background: #e6b800; }
+.drone-panel h2 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #e6b800; background: linear-gradient(90deg, #fff9d1, #f0c75e, #e6b800); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.drone-panel p { margin: 0; font-size: clamp(0.95rem, 1.5vw, 1.1rem); color: #c8c8c8; }
+.drone-panel-final { width: min(38rem, 60vw); right: auto; left: 5vw; top: auto; bottom: 7vh; translate: none; }
+.drone-status { position: absolute; left: 1.5rem; bottom: 1.5rem; margin: 0; }
+
+@media (max-aspect-ratio: 9/10) {
+  .drone-panel { right: 4vw; left: 4vw; width: auto; top: auto; bottom: 4vh; translate: none; text-align: center; padding: 1.25rem; }
+  .drone-panel::before { margin-inline: auto; }
 }
 
-/* Rolling Film Component CSS */
-.rolling-film-section {
-  width: 100%;
-  padding: 2rem 0; /* Reverted padding */
-  background-color: #1a1a1a; /* Dark background for contrast */
-  overflow: hidden;
-  position: relative;
-  box-shadow: inset 0 5px 10px rgba(0,0,0,0.3), inset 0 -5px 10px rgba(0,0,0,0.3); /* Reverted shadow */
-}
-
-.rolling-film-title {
-  color: #b5b5b5; /* Reverted text color */
-  text-align: center;
-  font-size: clamp(.1rem, 2.5vw, 100rem);
-  font-weight: 700; /* Reverted font weight */
-  margin-bottom: 1.5rem; /* Reverted margin */
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.5); /* Reverted text shadow */
-  letter-spacing: normal; /* Reverted letter spacing */
-  margin-top: 5%;
-  margin-bottom: 5%;
-}
-
-.rolling-film-container {
-  display: flex;
-  width: max-content; /* Allows content to exceed viewport */
-  animation: scrollLeft 30s linear infinite; /* Fixed animation speed and direction */
-}
-
-/* Re-added hover pause for the animation as controls are removed */
-.rolling-film-section:hover .rolling-film-container {
-  animation-play-state: paused;
-}
-
-.rolling-film-item {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0; /* Prevent items from shrinking */
-  width: clamp(.1rem, 40vw, 100rem); /* Reverted image width */
-  height: clamp(.1rem, 37vh, 100rem); /* Reverted image height */
-  margin: 0 1rem; /* Reverted spacing */
-  border-radius: 0.5rem; /* Reverted rounded corners */
-  overflow: hidden;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.5); /* Reverted shadow */
-  transition: transform 0.3s ease-in-out; /* Reverted transition */
-  position: relative; /* Keep for image overlay, if re-added */
-  background-color: transparent; /* Reverted background for perforations */
-  padding: 0; /* Reverted padding for perforations */
-  box-sizing: content-box; /* Reverted box-sizing */
-}
-
-.rolling-film-item .image-overlay {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 50%); /* Subtle gradient overlay */
-  opacity: 0;
-  transition: opacity 0.3s ease-in-out;
-}
-
-.rolling-film-item:hover .image-overlay {
-  opacity: 1; /* Show gradient on hover */
-}
-
-.rolling-film-item:hover {
-  transform: translateY(-5px) scale(1.03); /* Reverted lift and scale on hover */
-  box-shadow: 0 5px 15px rgba(0,0,0,0.5); /* Reverted shadow on hover */
-}
-
-.rolling-film-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 0.5rem; /* Match inner border radius */
-  display: block; /* Remove extra space below image */
-  opacity: 0; /* Start hidden for fade-in */
-  transition: opacity 1s ease-in-out, filter 0.3s ease-in-out; /* Fade-in and filter transition */
-  filter: grayscale(100%); /* Apply grayscale when not hovered */
-}
-
-.rolling-film-item img.loaded {
-  opacity: 1; /* Fade in when loaded */
-}
-
-/* Corrected hover state: apply color when the parent item is hovered */
-.rolling-film-item:hover img {
-  filter: grayscale(0%); /* Remove grayscale on hover */
-}
-
-/* Keyframes for continuous leftward scroll */
-@keyframes scrollLeft {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%); /* Scroll half the content width to loop seamlessly */
-  }
-}
-
-/* Adjust animation speed and sizes for different screen sizes */
-@media (max-width: 768px) {
-  .rolling-film-container {
-    animation-duration: 20s; /* Faster scroll on smaller screens */
-  }
-  .rolling-film-item {
-    width: clamp(.1rem, 40vw, 100rem); /* Adjusted for mobile */
-    height: clamp(.1rem, 23vw, 100rem); /* Adjusted for mobile */
-    margin: 0 0.8rem;
-  }
-  .rolling-film-title {
-    font-size: 1.5rem;
-  }
-  .rolling-film-section:hover {
-    transform: none; /* Disable 3D tilt on smaller screens if it looks awkward */
-  }
+/* ---------- Camera section: slides up over the drone footage ---------- */
+.drone-story { z-index: 1; }
+.camera-story { z-index: 2; height: 1000vh; margin-top: -100vh; margin-top: -100svh; }
+.camera-story .drone-stage { box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.7); background: radial-gradient(1200px 500px at 50% -10%, rgba(230, 184, 0, 0.08), transparent 60%), radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.09), transparent 55%), #0d0d0d; }
+@media (min-aspect-ratio: 9/10) {
+  .camera-story .drone-panel { right: auto; left: 6vw; }
 }
