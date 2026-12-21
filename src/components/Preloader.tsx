@@ -6,7 +6,7 @@ const frames = (folder: string, count: number) =>
 
 const ASSETS = [
   `${BASE}drone-web.glb`,
-  `${BASE}camera-web.glb`,
+  `${BASE}camera2-web.glb`,
   ...frames('frames', 166),
   ...frames('frames3', 279),
 ];

@@ -17,7 +17,8 @@ const MAX_FILM_SPEED = 0.04; // while the frames play
 const frameUrl = (i: number) => `${BASE}frames3/${String(i + 1).padStart(4, '0')}.webp`;
 
 // The camera's back screen, in model units
-const SCREEN = { x: -0.4, y: -0.067, w: 0.85, h: 0.57 };
+const SCREEN = { x: -0.23, y: -0.56, w: 0.96, h: 0.54 };
+const MODEL_SCALE = 2;
 
 // Edit your text here. from/to = when it shows (0 to 1 of the section)
 const PANELS = [
@@ -92,10 +93,14 @@ function CameraStory() {
     const load = () => {
       frames.start();
       new GLTFLoader().load(
-        `${BASE}camera-web.glb`,
+        `${BASE}camera2-web.glb`,
         (gltf) => {
           if (!alive) return;
-          const model = gltf.scene;
+          // turn the model so its lens points away and its back faces the viewer
+          gltf.scene.rotation.y = Math.PI / 2;
+          gltf.scene.scale.setScalar(MODEL_SCALE);
+          const model = new THREE.Group();
+          model.add(gltf.scene);
           model.updateMatrixWorld(true);
           new THREE.Box3().setFromObject(model).getCenter(centre);
 
@@ -115,6 +120,12 @@ function CameraStory() {
             new THREE.MeshBasicMaterial({ map: photo, toneMapped: false }),
           );
           screen.position.set(SCREEN.x, SCREEN.y, z);
+          const bezel = new THREE.Mesh(
+            new THREE.PlaneGeometry(SCREEN.w + 0.07, SCREEN.h + 0.07),
+            new THREE.MeshBasicMaterial({ color: 0x050505 }),
+          );
+          bezel.position.set(SCREEN.x, SCREEN.y, z - 0.004);
+          model.add(bezel);
           model.add(screen);
 
           model.position.sub(centre);
