@@ -29,12 +29,8 @@ function PhotoGallery() {
       <div className="of-container">
         <header className="of-header">
           <div>
-            <p className="of-eyebrow">Services</p>
-            <h2 className="of-heading">What we offer</h2>
+            <h2 className="of-heading">Here's What We Do</h2>
           </div>
-          <span className="of-counter" aria-hidden="true">
-            <b>{pad(active + 1)}</b> / {pad(OFFERS.length)}
-          </span>
         </header>
 
         <ul className="of-panels">
@@ -63,9 +59,7 @@ function PhotoGallery() {
                   />
                   <span className="of-shade" aria-hidden="true" />
 
-                  <span className="of-num" aria-hidden="true">
-                    {pad(i + 1)}
-                  </span>
+                  
                   <span className="of-vtitle" aria-hidden="true">
                     {offer.title}
                   </span>

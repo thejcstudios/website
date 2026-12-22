@@ -12,12 +12,20 @@ const IMAGES = [
   'https://i.imgur.com/Ti87HTA.jpeg',
 ];
 
+// Social links. Entries with an empty href are hidden, so Twitter and YouTube
+// appear automatically as soon as you paste a real URL into them.
+const SOCIALS = [
+  { name: 'Facebook', icon: 'fab fa-facebook-f', href: 'https://www.facebook.com/thejcstudios' },
+  { name: 'Twitter', icon: 'fab fa-twitter', href: '' },
+  { name: 'Instagram', icon: 'fab fa-instagram', href: 'https://www.instagram.com/thejcstudios/?hl=en' },
+  { name: 'LinkedIn', icon: 'fab fa-linkedin-in', href: 'https://ph.linkedin.com/in/the-jcstudios' },
+  { name: 'YouTube', icon: 'fab fa-youtube', href: '' },
+].filter((s) => s.href);
+
 // Imgur serves a small version if you add "m" to the file name (…/ID.jpeg -> …/IDm.jpeg).
 // Other hosts are returned unchanged.
 const smallVersion = (src: string) =>
   src.replace(/^(https:\/\/i\.imgur\.com\/\w+)\.(jpe?g|png)$/i, '$1m.$2');
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /* ---------- component ---------- */
 function HeroSection() {
@@ -76,30 +84,34 @@ function HeroSection() {
 
       <div className="hx2-overlay" aria-hidden="true" />
 
-      {/* Big outlined chapter number */}
-      <div key={`n${index}`} className="hx2-numeral" aria-hidden="true">
-        {pad(index + 1)}
-      </div>
-
       {/* Text */}
       <div className="hx2-content">
-        <p key={`e${index}`} className="hx2-eyebrow">
-          Chapter {pad(index + 1)}
-        </p>
-
         <h1 className="hx2-heading">
-          We create the magical world of memories
+          We create the <span className="hx2-outline">magical</span> world of{' '}
+          <span className="hx2-gold">memories</span>
           <span className="hx2-sub">Where your narratives live on.</span>
         </h1>
 
-        <a href="/videos" className="hx2-cta">
-          <span>Discover more</span>
-          <span className="hx2-cta-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </span>
-        </a>
+        {SOCIALS.length > 0 && (
+          <div className="hx2-find">
+            <span className="hx2-find-label">Find us on</span>
+            <ul className="hx2-socials">
+              {SOCIALS.map((s) => (
+                <li key={s.name}>
+                  <a
+                    href={s.href}
+                    className="hx2-social"
+                    aria-label={s.name}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <i className={s.icon} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {/* Controls: thumbnails double as the progress indicator */}
@@ -162,10 +174,6 @@ function HeroSection() {
               </button>
             ))}
           </div>
-
-          <span className="hx2-count" aria-hidden="true">
-            {pad(index + 1)} / {pad(total)}
-          </span>
         </div>
       )}
     </section>

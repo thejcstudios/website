@@ -40,25 +40,20 @@ function GallerySlider() {
   return (
     <section id="photo" className="base-template">
       <div className="wrapper base-template__wrapper">
-        <h1
-          ref={titleRef}
-          className={`base-template__title ${isTitleVisible ? "visible" : ""}`}
-        >
-          Elevating Stylish Photography
-        </h1>
+      <h1
+  ref={titleRef}
+  className={`base-template__title ${isTitleVisible ? "visible" : ""}`}
+>
+  Elevating <span className="gs-outline">stylish</span> <span className="gs-gold">photography</span>
+</h1>
 
-        <div
-          ref={textRef}
-          className={`base-template__text ${isTextVisible ? "visible" : ""}`}
-        >
-          At JC Studios, we believe photography is more than just capturing images—
-          it's about elevating each moment with style, emotion, and artistic flair.
-          Whether it's a grand wedding, a corporate milestone, or a creative editorial,
-          our lens is focused on transforming ordinary moments into timeless visual stories.
-          We blend elegance with authenticity, ensuring every frame reflects the essence
-          of your occasion while maintaining a distinct, stylish touch. Let us help you tell
-          your story—beautifully, boldly, and beyond expectation.
-        </div>
+<div
+  ref={textRef}
+  className={`base-template__text ${isTextVisible ? "visible" : ""}`}
+>
+  We turn weddings, milestones and editorial shoots into timeless visual stories, with a
+  stylish touch and real emotion in every frame.
+</div>
 
         <div
           ref={wrapperRef}

@@ -1,93 +1,100 @@
-import React, { useEffect, useRef } from 'react';
+// Services.tsx
+import { useEffect, useRef } from 'react';
 import '../assets/styles/Services.css';
 
+type Word = [text: string, outline?: boolean];
+
+const SERVICES: {
+  no: string;
+  title: Word[];
+  text: string;
+  tags: string[];
+  img: string;
+  alt: string;
+}[] = [
+  {
+    no: '01',
+    title: [['Creative'], ['Photography', true], ['& Videography']],
+    text: "Your wedding day goes by fast. We capture every look, laugh and tear in photo and video, and deliver Same Day Edits so you can relive it that evening.",
+    tags: ['Photo & Video', 'Same Day Edit', 'E-Invitations', 'Editing'],
+    img: 'https://i.imgur.com/7XUgvLC.jpeg',
+    alt: 'Creative Photography',
+  },
+  {
+    no: '02',
+    title: [['Professional'], ['Event', true], ['Coverage']],
+    text: "From product launches to company milestones, we document your event with a clean, professional look that shows off your brand.",
+    tags: ['Product launches', 'Milestones', 'Annual gatherings'],
+    img: 'https://i.imgur.com/qXHiuj8.jpeg',
+    alt: 'Professional Event Coverage',
+  },
+];
+
 function Services() {
-  const sectionsRef = useRef<(HTMLElement | null)[]>([]);
+  const itemRefs = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('fade-in');
+            entry.target.classList.add('is-in');
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.25 }
     );
-
-    sectionsRef.current.forEach((section) => {
-      if (section) observer.observe(section);
-    });
-
+    itemRefs.current.forEach((el) => el && observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
   return (
-    <>
-      <div className="services-container">
-        {/* Section 1: Left Text, Right Image */}
-        <section
-          ref={(el) => {
-            sectionsRef.current[0] = el;
-          }}
-          className="services-section flex-row-desktop fade-target"
-        >
-          <div className="services-text-block">
-            <h1 className="services-heading-blue">Creative Photography & Videography</h1>
-            <p className="services-paragraph">
-            We know that weddings are one of life’s most treasured moments, a day filled with love, laughter, and unforgettable memories. It’s not just the union of two hearts, but the coming together of families, friends, and dreams. At JC Studios, we understand how meaningful this celebration is, and we're here to capture every detail with elegance and care. From stunning photo and video coverage to Same Day Edits that relive the magic instantly. We also offer personalized E-Wedding Invitations and expert editing services to ensure every moment is beautifully preserved and shared. Let us help you relive the joy for years to come.
-            </p>
-          </div>
-          <div className="services-image-wrapper">
-            <img
-              src="https://i.imgur.com/7XUgvLC.jpeg"
-              alt="Creative Photography"
-              className="services-image"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src =
-                  'https://placehold.co/600x400/E5E7EB/4B5563?text=Image+Load+Error';
-              }}
-            />
-          </div>
-        </section>
+    <section className="sv" id="services" aria-labelledby="sv-title">
+      <header className="sv-head">
+        <h2 id="sv-title" className="sv-big">
+        Here's the <span className="sv-o">Deal</span>
+        </h2>
+      </header>
 
-        {/* Section 2: Left Image, Right Text */}
-        <section
-          ref={(el) => {
-            sectionsRef.current[1] = el;
-          }}
-          className="services-section flex-row-reverse-desktop fade-target"
+      {SERVICES.map((s, i) => (
+        <article
+          key={s.no}
+          ref={(el) => { itemRefs.current[i] = el; }}
+          className={`sv-item${i % 2 ? ' is-rev' : ''}`}
         >
-          <div className="services-text-block">
-            <h1 className="services-heading-purple">Professional Event Coverage</h1>
-            <p className="services-paragraph">
-              Corporate events are more than just meetings, they’re opportunities to showcase your brand,
-              celebrate achievements, and build stronger connections. Whether it’s a product launch,
-              company milestone, or annual gathering, we understand the importance of every detail. At JC
-              Studios, we bring a refined, results-driven approach to documenting your event, ensuring your
-              brand’s professionalism and energy are captured with clarity and style.
-            </p>
+      
+
+          <div className="sv-text">
+            <h3 className="sv-title">
+              {s.title.map(([word, outline]) => (
+                <span key={word} className={`sv-line${outline ? ' sv-o' : ''}`}>{word}</span>
+              ))}
+            </h3>
+            <p className="sv-p">{s.text}</p>
+            <ul className="sv-tags">
+              {s.tags.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+            <a className="sv-link" href="#projects">See our work <span aria-hidden="true">→</span></a>
           </div>
-          <div className="services-image-wrapper">
-            <img
-              src="https://i.imgur.com/qXHiuj8.jpeg"
-              alt="Professional Event Coverage"
-              className="services-image"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src =
-                  'https://placehold.co/600x400/E5E7EB/4B5563?text=Image+Load+Error';
-              }}
-            />
-          </div>
-        </section>
-      </div>
-    </>
+
+          <figure className="sv-media">
+            <div className="sv-img">
+              <img
+                src={s.img}
+                alt={s.alt}
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = 'https://placehold.co/600x750/e5e1d6/111827?text=Image+Load+Error';
+                }}
+              />
+            </div>
+            <figcaption className="sv-rec"><i /> REC {s.no}</figcaption>
+          </figure>
+        </article>
+      ))}
+    </section>
   );
 }
 

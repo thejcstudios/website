@@ -1,17 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap');
 
 .drone-story { position: relative; height: 1200vh; width: 100vw; margin-inline: calc(50% - 50vw); }
 .drone-stage { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; color: #f0f0f0; font-family: 'Inter', sans-serif; line-height: 1.6; background: radial-gradient(1200px 500px at 50% -10%, rgba(230, 184, 0, 0.08), transparent 60%), #0d0d0d; }
 .drone-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.drone-panel { position: absolute; box-sizing: border-box; right: 7vw; top: 50%; width: min(28rem, 40vw); translate: 0 -50%; opacity: 0; padding: 2rem; border: 1px solid rgba(230, 184, 0, 0.25); border-radius: 0.8rem; background: rgba(13, 13, 13, 0.82); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
-.drone-panel::before { content: ''; display: block; width: 3rem; height: 3px; margin-bottom: 1rem; background: #e6b800; }
-.drone-panel h2 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #e6b800; background: linear-gradient(90deg, #fff9d1, #f0c75e, #e6b800); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.drone-panel p { margin: 0; font-size: clamp(0.95rem, 1.5vw, 1.1rem); color: #c8c8c8; }
-.drone-panel-final { width: min(38rem, 60vw); right: auto; left: 5vw; top: auto; bottom: 7vh; translate: none; }
+.drone-panel { position: absolute; box-sizing: border-box; right: 5vw; top: 50%; width: min(56rem, 56vw); translate: 0 -50%; opacity: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.75); }
+.drone-panel h2 { margin: 0 0 1.25rem; font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(3.6rem, 9vw, 8.5rem); line-height: 0.92; letter-spacing: 0.02em; color: #ffd700; background: none; -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.75); }
+.drone-panel p { margin: 0; font-size: clamp(1.1rem, 1.9vw, 1.6rem); line-height: 1.5; color: #f0f0f0; }
+.drone-panel-final { width: min(56rem, 72vw); right: auto; left: 5vw; top: auto; bottom: 7vh; translate: none; }
 .drone-status { position: absolute; left: 1.5rem; bottom: 1.5rem; margin: 0; }
 
 @media (max-aspect-ratio: 9/10) {
-  .drone-panel { right: 4vw; left: 4vw; width: auto; top: auto; bottom: 4vh; translate: none; text-align: center; padding: 1.25rem; }
+  .drone-panel { right: 5vw; left: 5vw; width: auto; top: auto; bottom: 4vh; translate: none; text-align: center; padding: 0; }
   .drone-panel::before { margin-inline: auto; }
 }
 

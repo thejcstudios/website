@@ -1,0 +1,55 @@
+/* Feedback.css — classes prefixed "fb-" */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap');
+
+.fb {
+  --gold: #ffd700;
+  position: relative; overflow: hidden; width: 100%;
+  padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 4rem);
+  background: #1b1b21; color: #e4e4e7; font-family: 'Inter', sans-serif;
+}
+.fb *, .fb *::before, .fb *::after { box-sizing: border-box; }
+.fb-inner { max-width: 1300px; margin: 0 auto; }
+
+/* ---------- Heading ---------- */
+.fb-head { margin-bottom: clamp(2.5rem, 6vw, 4.5rem); opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fb-inner.is-in .fb-head { opacity: 1; transform: none; }
+.fb-kicker { display: flex; align-items: center; gap: 0.9rem; color: var(--gold); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+.fb-kicker::after { content: ''; width: 60px; height: 1px; background: var(--gold); }
+.fb-big { margin: 0.6rem 0 1.25rem; padding: 0; font-family: 'Anton', sans-serif; font-weight: 400; text-align: left; text-transform: uppercase; font-size: clamp(3rem, 9vw, 8rem); line-height: 0.92; letter-spacing: 0.01em; color: #fff; }
+.fb-big::after { content: none; }
+.fb-o { color: transparent; -webkit-text-stroke: 2px #fff; }
+.fb-gold { color: var(--gold); }
+.fb-intro { max-width: 42rem; margin: 0; padding: 0; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.65; color: #d4d4d8; }
+
+/* ---------- Posts: columns, because the posts have different heights ---------- */
+.fb-grid { column-count: 1; column-gap: clamp(1.25rem, 3vw, 2.5rem); }
+@media (min-width: 700px) { .fb-grid { column-count: 2; } }
+@media (min-width: 1100px) { .fb-grid { column-count: 3; } }
+
+.fb-item {
+  break-inside: avoid; margin: 0 0 clamp(1.25rem, 3vw, 2.5rem);
+  display: flex; justify-content: center; overflow: hidden;
+  background: #fff; border-top: 3px solid var(--gold); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+  opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fb-inner.is-in .fb-item { opacity: 1; transform: none; }
+.fb-inner.is-in .fb-item:nth-child(2) { transition-delay: 0.1s; }
+.fb-inner.is-in .fb-item:nth-child(3) { transition-delay: 0.2s; }
+.fb-inner.is-in .fb-item:nth-child(4) { transition-delay: 0.3s; }
+.fb-inner.is-in .fb-item:nth-child(5) { transition-delay: 0.4s; }
+
+/* Facebook's embeds have a fixed width: keep them inside the card on small screens */
+.fb-item .fb-post, .fb-item .fb-video, .fb-item .fb-post > span, .fb-item .fb-video > span { max-width: 100% !important; }
+.fb-item iframe { max-width: 100% !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-head, .fb-item { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Guard: global styles can't change these colors; square corners everywhere ---------- */
+.fb { background-color: #1b1b21 !important; color: #e4e4e7 !important; }
+.fb .fb-big { color: #fff !important; }
+.fb .fb-gold, .fb .fb-kicker { color: #ffd700 !important; }
+.fb .fb-o { color: transparent !important; -webkit-text-fill-color: transparent; }
+.fb .fb-intro { color: #d4d4d8 !important; }
+.fb, .fb * { border-radius: 0 !important; }

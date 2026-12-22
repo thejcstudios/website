@@ -53,9 +53,7 @@ const VideoCard: React.FC<{ video: GoogleDriveVideo }> = ({ video }) => {
               alt=""
               loading="lazy"
             />
-            {video.category !== 'Other' && (
-              <span className="video-category">{video.category}</span>
-            )}
+         
             <span className="play-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
                 <path d="M8 5v14l11-7z" />
@@ -67,6 +65,7 @@ const VideoCard: React.FC<{ video: GoogleDriveVideo }> = ({ video }) => {
       <p className="video-item-title" title={video.title}>
         {video.title}
       </p>
+     
     </article>
   );
 };
@@ -137,13 +136,12 @@ const VideoList: React.FC = () => {
     <section id="video">
       <div className="gallery-container2">
         <div className="fbtitle2">
-          <h1>Where Raw Footage Becomes Cinematic Magic</h1>
+          <h1>
+            Raw footage, <span className="vl-o">cinematic</span> <span className="vl-gold">magic</span>
+          </h1>
           <p>
-            Bring your vision to life with professional video editing that captivates, engages, and
-            inspires. Whether it’s for social media, business, events, or personal projects, we
-            transform raw footage into polished, story-driven content that resonates. From seamless
-            cuts to cinematic transitions, every frame is crafted with precision and creativity. Let
-            your videos do more than just play—let them speak.
+            Seamless cuts, cinematic transitions and story-driven edits for social media, business,
+            events and personal projects. Let your videos do more than just play. Let them speak.
           </p>
         </div>
 

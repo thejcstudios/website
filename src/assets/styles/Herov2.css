@@ -1,6 +1,6 @@
 /* All classes are prefixed "hx2-" so they can't collide with other pages' styles
    (the old generic names like .overlay, .hero-section and .dot-button were global). */
-   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap');
+   @import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap');
 
    .hx2-hero {
      --gold: #ffd700;
@@ -139,69 +139,122 @@
    
    .hx2-heading {
      margin: 0;
-     font-family: 'Playfair Display', Georgia, serif;
-     font-weight: 600;
-     font-size: clamp(2.2rem, 5.4vw, 5rem);
-     line-height: 1.08;
-     letter-spacing: -0.02em;
+     font-family: 'Anton', sans-serif;
+     font-weight: 400;
+     text-transform: uppercase;
+     font-size: clamp(3rem, 9vw, 8rem);
+     line-height: 0.92;
+     letter-spacing: 0.01em;
      color: #fff;
      text-wrap: balance;
    }
    
+   .hx2-outline {
+     color: transparent;
+     -webkit-text-stroke: 2px var(--gold);
+   }
+   
+   .hx2-gold { color: var(--gold); }
+   
    .hx2-sub {
      display: block;
-     margin-top: 0.6rem;
-     font-style: italic;
-     font-weight: 500;
-     font-size: 0.7em;
-     letter-spacing: 0;
-     background: linear-gradient(100deg, #fff6c2 0%, var(--gold) 50%, #ff9d2e 100%);
-     -webkit-background-clip: text;
-     background-clip: text;
-     -webkit-text-fill-color: transparent;
-     color: var(--gold); /* fallback */
+     margin-top: 1rem;
+     font-size: 0.32em;
+     letter-spacing: 0.12em;
+     color: #fff;
    }
    
-   /* ---------- CTA ---------- */
-   .hx2-cta {
-     display: inline-flex;
+   /* ---------- Find us on (social icon boxes) ---------- */
+   .hx2-find {
+     display: flex;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 1rem 1.5rem;
+     margin-top: 2.25rem;
+   }
+   
+   .hx2-find-label {
+     display: flex;
      align-items: center;
      gap: 0.9rem;
-     margin-top: 2.25rem;
-     padding: 0.5rem 0.5rem 0.5rem 1.6rem;
-     border-radius: 999px;
-     background: var(--gold);
-     color: #0a0a0a;
-     font-size: 1rem;
-     font-weight: 700;
-     text-decoration: none;
-     box-shadow: 0 10px 30px rgba(255, 215, 0, 0.25);
-     transition: transform 0.2s ease, box-shadow 0.2s ease;
+     color: #fff;
+     font-size: 0.8rem;
+     font-weight: 600;
+     letter-spacing: 0.22em;
+     text-transform: uppercase;
    }
    
-   .hx2-cta-icon {
+   .hx2-find-label::after {
+     content: '';
+     width: 42px;
+     height: 1px;
+     background: var(--gold);
+   }
+   
+   .hx2-socials {
+     display: flex;
+     gap: 0.75rem;
+     margin: 0;
+     padding: 0;
+     list-style: none;
+   }
+   
+   /* Square box. Hover: gold fill wipes up from the bottom, the box lifts off the page
+      and leaves a hard white offset shadow behind it, and the icon pops. */
+   .hx2-social {
+     position: relative;
+     isolation: isolate;
      display: grid;
      place-items: center;
-     width: 40px;
-     height: 40px;
-     border-radius: 50%;
-     background: #0a0a0a;
+     width: 46px;
+     height: 46px;
+     border: 1px solid var(--gold);
+     border-radius: 0;
+     background: rgba(0, 0, 0, 0.3);
      color: var(--gold);
-     transition: transform 0.25s ease;
+     font-size: 1.05rem;
+     text-decoration: none;
+     transition:
+       transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+       box-shadow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+       color 0.25s ease;
    }
    
-   .hx2-cta:hover {
-     transform: translateY(-2px);
-     box-shadow: 0 14px 36px rgba(255, 215, 0, 0.4);
+   .hx2-social::before {
+     content: '';
+     position: absolute;
+     inset: 0;
+     z-index: -1;
+     background: var(--gold);
+     transform: scaleY(0);
+     transform-origin: bottom;
+     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
    }
    
-   .hx2-cta:hover .hx2-cta-icon {
-     transform: translateX(4px);
+   .hx2-social i {
+     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
    }
    
-   .hx2-cta:focus-visible {
+   .hx2-social:hover,
+   .hx2-social:focus-visible {
+     color: #0a0a0a;
+     transform: translate(-4px, -4px);
+     box-shadow: 4px 4px 0 #fff;
+   }
+   
+   .hx2-social:hover::before,
+   .hx2-social:focus-visible::before {
+     transform: scaleY(1);
+   }
+   
+   .hx2-social:hover i,
+   .hx2-social:focus-visible i {
+     transform: scale(1.18);
+   }
+   
+   .hx2-social:focus-visible {
      outline: 3px solid #fff;
-     outline-offset: 3px;
+     outline-offset: 6px;
    }
    
    /* ---------- Controls ---------- */
@@ -333,6 +386,9 @@
        background:
          linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.8) 100%);
      }
+   
+     /* label on its own line, icons underneath */
+     .hx2-find { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
    }
    
    @media (prefers-reduced-motion: reduce) {
@@ -342,5 +398,8 @@
      .hx2-numeral,
      .hx2-eyebrow { animation: none; }
      .hx2-fill { animation: none; transform: scaleX(1); }
+     .hx2-social,
+     .hx2-social::before,
+     .hx2-social i { transition: none; }
    }
    

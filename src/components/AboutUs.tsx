@@ -89,8 +89,8 @@ function AboutUs() {
         {/* Opening statement */}
         <Reveal>
           <p className="ab-values">
-            <span className="ab-outline">Innovate.</span> <span>Collaborate.</span>{' '}
-            <span className="ab-gold">Elevate.</span>
+            <span className="ab-outline">Innovate</span> <span>Collaborate</span>{' '}
+            <span className="ab-gold">Elevate</span>
           </p>
         </Reveal>
 
@@ -116,7 +116,6 @@ function AboutUs() {
           {/* Copy */}
           <div className="ab-copy">
             <Reveal>
-              <p className="ab-eyebrow">About JC Studios</p>
               <h2 className="ab-heading">
                 Turning fleeting moments into <em>timeless memories.</em>
               </h2>
@@ -134,7 +133,7 @@ function AboutUs() {
               <ul className="ab-list">
                 {SERVICES.map((s, i) => (
                   <li key={s}>
-                    <span className="ab-list-num">{String(i + 1).padStart(2, '0')}</span>
+                  
                     {s}
                   </li>
                 ))}

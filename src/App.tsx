@@ -2,7 +2,6 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar1 from './components/Navbar';
 import HeroSection from './components/Herov2';
 import PhotoGallery from './components/PhotoGallery';
-import Parralax from './components/Parralax';
 import AboutUs from './components/AboutUs';
 import Services from './components/Services';
 import GallerySlider from './components/GallerySlider';
@@ -34,7 +33,6 @@ const LandingPage = () => {
       <div><AboutUs /></div>
       <div><Services /></div>
       <div><GallerySlider /></div>
-      <div><Parralax /></div>
       <div><TeamSection /></div>
       <div><VideoList /></div>
       <div><Feedback /></div>
