@@ -1,7 +1,10 @@
+
 import React, { useState } from 'react';
 import '../assets/styles/MessageUs.css';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+
+const WEB3FORMS_ACCESS_KEY = 'd8107e14-df4d-47ec-8ffd-c74e283b716d';
 
 function MessageUs() {
   const [formData, setFormData] = useState({
@@ -10,130 +13,165 @@ function MessageUs() {
     phoneNumber: '',
     subject: '',
     message: '',
-    company: '' // Honeypot field
+    company: ''
   });
 
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Honeypot check
+    // Honeypot protection
     if (formData.company.trim() !== '') {
-      toast.warn('Suspicious submission detected. Please try again later.');
+      toast.warn('Suspicious submission detected.');
       return;
     }
 
-    const { company, ...cleanData } = formData;
-
     setLoading(true);
+
     try {
-      const response = await fetch('/api/send-email', {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(cleanData),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          from_name: 'JC Studios Website',
+          subject: `New Website Inquiry: ${formData.subject}`,
+          name: formData.name,
+          email: formData.email,
+          phoneNumber: formData.phoneNumber,
+          message: formData.message
+        })
       });
 
       const result = await response.json();
 
-      if (response.ok) {
-        toast.success('Thank you for your message. We’ll get back to you shortly.');
-        setFormData({ name: '', email: '', phoneNumber: '', subject: '', message: '', company: '' });
+      if (response.ok && result.success) {
+        toast.success(
+          'Thank you for your message. We’ll get back to you shortly.'
+        );
+
+        setFormData({
+          name: '',
+          email: '',
+          phoneNumber: '',
+          subject: '',
+          message: '',
+          company: ''
+        });
       } else {
-        toast.error(`Failed to send message: ${result.error || 'Please try again later.'}`);
+        toast.error(
+          result.message || 'Failed to send message. Please try again.'
+        );
       }
-    } catch {
-      toast.error('Network error. Please check your connection and try again.');
+    } catch (error) {
+      toast.error(
+        'Network error. Please check your connection and try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <section id="message">
-      <div className="my-app-container1">
-        <div className="my-app-contact-section">
-          <h2>Message Us</h2>
+    <section id="message" className="mu">
+      <div className="mu-inner">
+        <div className="mu-intro">
+          <h2 className="mu-big">
+            Let’s <span className="mu-o">make</span>{' '}
+            <span className="mu-gold">something</span>
+          </h2>
 
-          <form onSubmit={handleSubmit} className="my-app-contact-form">
-            <div className="my-app-form-group">
-              <label htmlFor="name" className="my-app-form-label">Name:</label>
+          <p className="mu-lead">
+            Tell us about your wedding, event or project. We read every
+            message and reply as soon as we can.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mu-slate">
+          <div className="mu-clapper" aria-hidden="true">
+            <span>SCENE 01</span>
+            <span>TAKE 01</span>
+            <span>JC STUDIOS</span>
+          </div>
+
+          <div className="mu-body">
+            <div className="mu-row">
+              <label htmlFor="name">Name</label>
               <input
                 type="text"
                 id="name"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="my-app-form-input"
                 autoComplete="name"
                 required
               />
             </div>
 
-            <div className="my-app-form-group">
-              <label htmlFor="email" className="my-app-form-label">Email:</label>
+            <div className="mu-row">
+              <label htmlFor="email">Email</label>
               <input
                 type="email"
                 id="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className="my-app-form-input"
                 autoComplete="email"
                 required
               />
             </div>
 
-            <div className="my-app-form-group">
-              <label htmlFor="phoneNumber" className="my-app-form-label">Phone Number (Optional):</label>
+            <div className="mu-row">
+              <label htmlFor="phoneNumber">
+                Phone <i>optional</i>
+              </label>
               <input
                 type="tel"
                 id="phoneNumber"
                 name="phoneNumber"
                 value={formData.phoneNumber}
                 onChange={handleChange}
-                className="my-app-form-input"
                 autoComplete="tel"
               />
             </div>
 
-            <div className="my-app-form-group">
-              <label htmlFor="subject" className="my-app-form-label">Subject:</label>
+            <div className="mu-row">
+              <label htmlFor="subject">Subject</label>
               <input
                 type="text"
                 id="subject"
                 name="subject"
                 value={formData.subject}
                 onChange={handleChange}
-                className="my-app-form-input"
-                autoComplete="off"
                 required
               />
             </div>
 
-            <div className="my-app-form-group">
-              <label htmlFor="message" className="my-app-form-label">Message:</label>
+            <div className="mu-row mu-row-msg">
+              <label htmlFor="message">Message</label>
               <textarea
                 id="message"
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
-                className="my-app-form-textarea"
-                autoComplete="off"
+                rows={4}
                 required
-              ></textarea>
+              />
             </div>
 
-            {/* Honeypot field (hidden) */}
-            <div style={{ display: 'none' }}>
+            {/* Honeypot field */}
+            <div className="mu-hp" aria-hidden="true">
               <label htmlFor="company">Company</label>
               <input
                 type="text"
@@ -146,14 +184,36 @@ function MessageUs() {
               />
             </div>
 
-            <button type="submit" className="my-app-button" disabled={loading}>
-              {loading ? 'Sending...' : 'Send Message'}
+            <button
+              type="submit"
+              className="mu-send"
+              disabled={loading}
+            >
+              <span>{loading ? 'Sending…' : 'Send message'}</span>
+
+              <svg
+                viewBox="0 0 24 24"
+                width="26"
+                height="26"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="square"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16M13 5l7 7-7 7" />
+              </svg>
             </button>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
 
-      <ToastContainer position="top-center" autoClose={5000} hideProgressBar={false} closeOnClick />
+      <ToastContainer
+        position="top-center"
+        autoClose={5000}
+        hideProgressBar={false}
+        closeOnClick
+      />
     </section>
   );
 }
