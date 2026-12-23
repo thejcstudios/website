@@ -77,9 +77,11 @@ async function fetchAllVideos(signal: AbortSignal): Promise<GoogleDriveVideo[]> 
 
 const VideoCard = memo(function VideoCard({
   video,
+  index,
   onPlay,
 }: {
   video: GoogleDriveVideo;
+  index: number;
   onPlay: (v: GoogleDriveVideo) => void;
 }) {
   return (
@@ -102,16 +104,17 @@ const VideoCard = memo(function VideoCard({
             if (img.src !== fallback) img.src = fallback; // one retry, then give up
           }}
         />
-        {video.category !== 'Other' && <span className="video-category">{video.category}</span>}
         <span className="play-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
             <path d="M8 5v14l11-7z" />
           </svg>
         </span>
       </button>
-      <p className="video-item-title" title={video.title}>
-        {video.title}
-      </p>
+      <div className="video-meta">
+        <span className="video-no" aria-hidden="true">{String(index + 1).padStart(3, '0')}</span>
+        <p className="video-item-title" title={video.title}>{video.title}</p>
+        {video.category !== 'Other' && <span className="video-cat">{video.category}</span>}
+      </div>
     </article>
   );
 });
@@ -289,12 +292,14 @@ function VideoGalleryCollection() {
 
   return (
     <div className="video-gallery-container">
-      <header className="video-gallery-header">
-        <h1 className="video-gallery-title">Our Video Gallery</h1>
-        <p className="video-gallery-subtitle">
-          Weddings, prenups, events and more. Tap any video to watch.
-        </p>
-      </header>
+     <header className="video-gallery-header">
+  <h1 className="video-gallery-title">
+    Our <span className="vg-o">video</span> <span className="vg-gold">gallery</span>
+  </h1>
+  <p className="video-gallery-subtitle">
+    Weddings, prenups, events and more. Tap any video to watch.
+  </p>
+</header>
 
       {videos.length > 0 && (
         <div className="category-filter-bar">
@@ -328,9 +333,9 @@ function VideoGalleryCollection() {
       ) : (
         <>
           <div className="video-grid">
-            {visible.map((video) => (
-              <VideoCard key={video.id} video={video} onPlay={handlePlay} />
-            ))}
+          {visible.map((video, i) => (
+  <VideoCard key={video.id} video={video} index={i} onPlay={handlePlay} />
+))}
           </div>
 
           {hasMore && (

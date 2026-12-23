@@ -110,6 +110,7 @@ const ImageCard = memo(function ImageCard({
           if (img.src !== fallback) img.src = fallback; // one retry, then give up
         }}
       />
+      <span className="ig-no" aria-hidden="true">{String(index + 1).padStart(3, '0')}</span>
     </button>
   );
 });
@@ -340,10 +341,13 @@ const DriveImageGallery = () => {
   return (
     <>
       <div className="ig-container">
-        <header className="ig-header">
-          <h1 className="ig-title">Our Image Gallery</h1>
-          <p className="ig-subtitle">A look at our favorite moments. Tap any photo to enlarge.</p>
-        </header>
+      <header className="ig-header">
+
+  <h1 className="ig-title">
+    Our <span className="ig-o">image</span> <span className="ig-gold">gallery</span>
+  </h1>
+  <p className="ig-subtitle">A look at our favorite moments. Tap any photo to enlarge.</p>
+</header>
 
         {images.length > 0 && (
           <div className="ig-filter-bar">
